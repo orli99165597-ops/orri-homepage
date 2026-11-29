@@ -175,6 +175,31 @@ button.numlink{width:100%;text-align:left;font:inherit;cursor:pointer;border:3px
 .bel li{display:grid;grid-template-columns:70px 1fr;gap:18px;align-items:center;padding:20px 24px}
 .bel li b{font-size:28px;font-weight:900;width:52px;height:52px;border-radius:50%;background:#111;color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px}
 .bel li p{margin:0;font-size:18.5px;font-weight:700}
+.bel li{transform-origin:50% 100%}
+.bel li.panel{background-color:#e6d9c6;background-image:
+ linear-gradient(112deg,rgba(255,255,255,0) 18%,rgba(255,252,245,.75) 30%,rgba(255,255,255,0) 42%,rgba(255,255,255,0) 58%,rgba(255,250,240,.5) 68%,rgba(255,255,255,0) 80%),
+ linear-gradient(97deg,#ddcdb6 0%,#efe5d6 16%,#d8c7ae 33%,#f3ebdf 52%,#dbcab2 71%,#ebe0cf 88%,#d9c8b0 100%),
+ repeating-linear-gradient(90deg,rgba(120,95,60,.035) 0 1px,transparent 1px 3px);
+ background-size:260% 100%,140% 100%,auto;animation:silk 9s ease-in-out infinite}
+.bel li.panel:nth-child(2){animation-delay:-1.8s}.bel li.panel:nth-child(3){animation-delay:-3.6s}.bel li.panel:nth-child(4){animation-delay:-5.4s}.bel li.panel:nth-child(5){animation-delay:-7.2s}
+.bel li.panel.beat{animation:belBeat 6s linear both,silk 9s ease-in-out infinite}
+@keyframes silk{0%,100%{background-position:0% 0,0% 0,0 0}50%{background-position:100% 0,60% 0,0 0}}
+.bel li.beat{animation:belBeat 6s linear both}
+.bel li.beat b{animation:belDot 6s linear both}
+@keyframes belBeat{
+ 0%{transform:none}
+ 6%{transform:translateY(-3px) rotate(-1.3deg)}  12%{transform:translateY(0) rotate(1.1deg)}
+ 18%{transform:translateY(-3px) rotate(-1.3deg)} 24%{transform:translateY(0) rotate(1.1deg)}
+ 30%{transform:translateY(-4px) rotate(-1.5deg)} 36%{transform:translateY(0) rotate(1.3deg)}
+ 42%{transform:translateY(-4px) rotate(-1.5deg)} 48%{transform:translateY(0) rotate(1.3deg)}
+ 54%{transform:translateY(-3px) rotate(-1.2deg)} 60%{transform:translateY(0) rotate(1deg)}
+ 66%{transform:translateY(-3px) rotate(-1deg)}   72%{transform:translateY(0) rotate(.8deg)}
+ 78%{transform:translateY(-2px) rotate(-.6deg)}  84%{transform:translateY(0) rotate(.4deg)}
+ 92%{transform:translateY(-1px) rotate(-.2deg)}  100%{transform:none}}
+@keyframes belDot{
+ 0%,100%{transform:none}
+ 6%,18%,30%,42%,54%,66%,78%{transform:scale(1.14)}
+ 12%,24%,36%,48%,60%,72%,84%{transform:scale(1)}}
 
 /* process (만화 칸) */
 .steps{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:44px}
@@ -561,6 +586,7 @@ footer b{color:#111}
     box._g=g; box._c=[cx,cy];
     sizeCv();
   }
+  function wipe(){ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);ctx.restore();}
   function sizeCv(){var w=cv.clientWidth,h=cv.clientHeight;cv.width=w*dpr;cv.height=h*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);}
   function origin(){ // 캔버스 기준 충격점
     var br=box.getBoundingClientRect(), cr=cv.getBoundingClientRect(), g=box._g;
@@ -590,7 +616,7 @@ footer b{color:#111}
   }
   function frame(now){
     var t=(now-t0)/1000, W=cv.clientWidth, H=cv.clientHeight, o=box._o;
-    ctx.clearRect(0,0,W,H);
+    wipe();
     // 금(크랙): 충격 직후 퍼지고, 다시 붙을 때 사라짐
     var cp=Math.min(1,t/.28), ca=t<2.6?1:Math.max(0,1-(t-2.6)/.5);
     if(false) cracks.forEach(function(c){
@@ -615,11 +641,11 @@ footer b{color:#111}
     // 충격 섬광 / 다시 붙을 때 섬광
     if(t<.55) star(o[0],o[1],140*(1-t/.55)+20,1-t/.55);
     var f=(t*1000-HOME)/450; if(f>0&&f<1) star(o[0],o[1],120*Math.sin(f*3.14),Math.sin(f*3.14));
-    if(t*1000<DUR) requestAnimationFrame(frame); else {ctx.clearRect(0,0,W,H);}
+    if(t*1000<DUR) requestAnimationFrame(frame); else wipe();
   }
   function play(){
     if(running) return; running=true;
-    makeFx(); t0=performance.now(); requestAnimationFrame(frame);
+    sizeCv(); makeFx(); t0=performance.now(); requestAnimationFrame(frame);
     plate.animate([{opacity:1},{opacity:1,offset:BURST/DUR},{opacity:0,offset:(BURST+1)/DUR},{opacity:0,offset:(HOME-1)/DUR},{opacity:1,offset:HOME/DUR},{opacity:1}],{duration:DUR});
     shards.forEach(function(s){
       s.el.style.opacity=1;
@@ -639,7 +665,7 @@ footer b{color:#111}
   var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting) play();})},{threshold:.6});
   io.observe(box);
   setInterval(function(){var r=box.getBoundingClientRect(); if(r.top<innerHeight&&r.bottom>0) play();},7000);
-  var tm; addEventListener('resize',function(){clearTimeout(tm);tm=setTimeout(function(){if(!running)build();},250)});
+  var tm; addEventListener('resize',function(){clearTimeout(tm);tm=setTimeout(function(){if(!running)build(); else {sizeCv();}},250)});
   box.addEventListener('mouseenter',play);
 })();
 </script>
@@ -779,6 +805,23 @@ d.addEventListener('click',function(e){if(e.target===d)d.close()});})();
 (function(){var b=document.getElementById('aiBtn'),d=document.getElementById('aiBox'),x=document.getElementById('aiClose');
 if(!b||!d)return;b.addEventListener('click',function(){d.showModal()});x.addEventListener('click',function(){d.close()});
 d.addEventListener('click',function(e){if(e.target===d)d.close()});})();
+</script>
+<script>
+(function(){
+  var items=document.querySelectorAll('.bel li'); if(!items.length) return;
+  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var i=0, timer=null;
+  function next(){
+    items.forEach(function(li){li.classList.remove('beat')});
+    var li=items[i]; void li.offsetWidth; li.classList.add('beat');
+    i=(i+1)%items.length;
+  }
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){
+    if(e.isIntersecting&&!timer){next();timer=setInterval(next,6000);}
+    else if(!e.isIntersecting&&timer){clearInterval(timer);timer=null;i=0;items.forEach(function(li){li.classList.remove('beat')});}
+  })},{threshold:.25});
+  io.observe(document.querySelector('.bel'));
+})();
 </script>
 </body>
 </html>
