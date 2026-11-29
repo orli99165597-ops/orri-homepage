@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>디지털 오르리 · AI 동화 코치</title>
+<meta name="description" content="1장면, 또 1장면. 차곡차곡 쌓아 한 권의 동화책으로. 딸깍 AI 동화가 아니라, 다음 1장면을 스스로 해결하며 POD 책 한 권을 완주하도록 돕는 AI 동화 코치 오르리.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#111;--sub:#3a3a3a;--mute:#6e6e6e;--paper:#fff;--tone:#e9e9e9}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:110px}
+body{margin:0;color:var(--ink);background:var(--paper);font-family:'Noto Sans KR',sans-serif;line-height:1.7;word-break:keep-all;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 28px}
+/* 스크린톤 */
+.tone{background-color:#fff;background-image:radial-gradient(#111 1.1px,transparent 1.4px);background-size:7px 7px}
+.hl{position:relative;z-index:0;white-space:nowrap}
+.hl::after{content:"";position:absolute;left:-4px;right:-4px;bottom:.04em;height:.42em;z-index:-1;background-image:radial-gradient(#111 1.2px,transparent 1.5px);background-size:6px 6px;opacity:.45}
+.strike{text-decoration:line-through;text-decoration-thickness:3px;color:var(--mute)}
+.mark{background:#111;color:#fff;padding:0 6px}
+
+/* ===== 크롬 브라우저 같은 맨 위 메뉴 ===== */
+.chrome{position:fixed;top:0;left:0;right:0;z-index:50;background:#dee1e6;border-bottom:3px solid #111}
+.tabbar{display:flex;align-items:flex-end;gap:2px;height:44px;padding:0 12px;overflow-x:auto;scrollbar-width:none}
+.tabbar::-webkit-scrollbar{display:none}
+.dots{display:flex;gap:7px;align-self:center;margin-right:14px;flex-shrink:0}
+.dots i{width:12px;height:12px;border-radius:50%;background:#ff5f57;border:1px solid rgba(0,0,0,.25)}
+.dots i:nth-child(2){background:#febc2e}.dots i:nth-child(3){background:#28c840}
+.tab{position:relative;display:flex;align-items:center;gap:8px;flex-shrink:0;height:36px;padding:0 18px;border-radius:10px 10px 0 0;font-size:13px;font-weight:700;color:#444;text-decoration:none}
+.tab:hover{background:rgba(255,255,255,.5);color:#111}
+.tab+.tab::before{content:"";position:absolute;left:-1px;top:10px;bottom:10px;width:1px;background:#9aa0a6}
+.tab.on{background:#fff;color:#111;border:2px solid #111;border-bottom:0}
+.tab.on::before,.tab.on+.tab::before{display:none}
+.tab .fav{width:16px;height:16px;border-radius:4px;background:#111;flex-shrink:0}
+.tab .x{font-size:14px;color:#777;margin-left:4px}
+.addr{display:flex;align-items:center;gap:12px;height:46px;padding:0 14px;background:#fff;border-top:2px solid #111}
+.addr .nav-ic{display:flex;gap:14px;color:#555;font-size:16px;flex-shrink:0}
+.omni{flex:1;display:flex;align-items:center;gap:10px;height:32px;padding:0 16px;border-radius:999px;background:#f1f3f4;font-size:13.5px;color:#555;min-width:0;white-space:nowrap;overflow:hidden}
+.omni b{color:#111}
+.omni svg{flex-shrink:0}
+
+/* 상담하기 · 동그란 단추 */
+.consult{position:relative;overflow:hidden;isolation:isolate;display:flex;align-items:center;gap:9px;flex-shrink:0;text-decoration:none;font-size:13.5px;font-weight:900;color:#111;padding:3px 14px 3px 3px;border-radius:999px;border:2px solid #111;box-shadow:inset 0 2px 1px rgba(255,255,255,.95),inset 0 -4px 8px rgba(120,110,190,.25),3px 3px 0 #111;transition:transform .15s;background:linear-gradient(120deg,#fdfcff 0%,#dfeaff 16%,#f7defa 32%,#dffbf1 48%,#fff3d6 64%,#e6e4ff 80%,#fdfcff 100%);background-size:220% 100%;animation:nacreShift 7s ease-in-out infinite}
+.consult::after{content:"";position:absolute;top:0;bottom:0;width:38%;left:-45%;z-index:-1;background:linear-gradient(100deg,transparent,rgba(255,255,255,.95),transparent);transform:skewX(-20deg);animation:shine 3.6s ease-in-out infinite}
+.consult:hover{transform:translate(-1px,-1px)}
+.hole{position:relative;width:32px;height:32px;border-radius:50%;flex-shrink:0;border:2px solid #111;
+  background:linear-gradient(120deg,#fdfcff,#dfeaff 25%,#f7defa 45%,#dffbf1 65%,#fff3d6 85%);
+  box-shadow:inset 0 2px 2px rgba(255,255,255,.9),inset 0 -3px 5px rgba(80,70,140,.25)}
+.hole::before{content:"";position:absolute;inset:5px;border-radius:50%;border:1.5px solid rgba(0,0,0,.35)}
+.hole i{position:absolute;width:5px;height:5px;border-radius:50%;background:#111}
+.hole i:nth-child(1){left:8.5px;top:8.5px}.hole i:nth-child(2){right:8.5px;top:8.5px}
+.hole i:nth-child(3){left:8.5px;bottom:8.5px}.hole i:nth-child(4){right:8.5px;bottom:8.5px}
+
+/* ===== 자개 버튼 ===== */
+.nacre{position:relative;display:inline-flex;align-items:center;gap:10px;padding:16px 30px;border-radius:999px;font-weight:900;font-size:16px;color:#111;text-decoration:none;overflow:hidden;isolation:isolate;
+  background:linear-gradient(120deg,#fdfcff 0%,#dfeaff 16%,#f7defa 32%,#dffbf1 48%,#fff3d6 64%,#e6e4ff 80%,#fdfcff 100%);background-size:220% 100%;
+  border:3px solid #111;box-shadow:inset 0 2px 1px rgba(255,255,255,.95),inset 0 -6px 14px rgba(120,110,190,.25),5px 5px 0 #111;
+  animation:nacreShift 7s ease-in-out infinite;transition:transform .15s,box-shadow .15s}
+.nacre::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:repeating-linear-gradient(115deg,rgba(255,255,255,0) 0 9px,rgba(255,255,255,.4) 10px 11px,rgba(255,255,255,0) 12px 22px)}
+.nacre::after{content:"";position:absolute;top:0;bottom:0;width:38%;left:-45%;z-index:-1;background:linear-gradient(100deg,transparent,rgba(255,255,255,.95),transparent);transform:skewX(-20deg);animation:shine 3.6s ease-in-out infinite}
+.nacre:hover{transform:translate(-2px,-2px);box-shadow:inset 0 2px 1px rgba(255,255,255,.95),inset 0 -6px 14px rgba(120,110,190,.25),7px 7px 0 #111}
+.nacre.ghost{background:#fff;animation:none}
+.nacre.ghost::before{display:none}
+.nacre.ghost::after{opacity:.4}
+.nacre.sm{padding:11px 20px;font-size:14px;box-shadow:4px 4px 0 #111}
+@keyframes nacreShift{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+@keyframes shine{0%{left:-45%}55%,100%{left:120%}}
+
+/* ===== 공통 ===== */
+main{padding-top:92px}
+section{padding:100px 0;position:relative;border-bottom:3px solid #111}
+section:nth-of-type(even){background-image:radial-gradient(#d4d4d4 1px,transparent 1.3px);background-size:9px 9px}
+.top{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;font-weight:700;color:var(--mute);margin-bottom:24px;padding-bottom:10px;border-bottom:2px solid #111}
+.top .pg{color:#111;font-weight:900;letter-spacing:.08em}
+h2{font-size:clamp(32px,4.6vw,52px);font-weight:900;line-height:1.28;letter-spacing:-.02em;margin:0 0 22px}
+.lead{font-size:18px;color:var(--sub);max-width:640px;margin:0}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:7px 16px;border-radius:999px;border:2px solid #111;font-size:13.5px;font-weight:900;background:#fff}
+.chip::before{content:"";width:8px;height:8px;border-radius:50%;background:#111}
+.panel{background:#fff;border:3px solid #111;border-radius:6px;box-shadow:6px 6px 0 #111}
+
+/* hero (집중선) */
+.hero{padding:80px 0 110px;overflow:hidden;background:#fff}
+.laser{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.hero .wrap{position:relative;display:grid;grid-template-columns:1.3fr .7fr;gap:48px;align-items:center}
+.hero h1{font-size:clamp(40px,5.4vw,68px);font-weight:900;line-height:1.15;letter-spacing:-.03em;margin:24px 0 26px}
+.hero p{font-size:19px;color:#222;margin:0 0 40px;font-weight:500}
+.btns{display:flex;flex-wrap:wrap;gap:16px}
+.checks{display:flex;flex-direction:column;gap:10px;padding:20px}
+.ck{display:flex;align-items:center;gap:14px;padding:14px 16px;border:2px solid #111;border-radius:4px;background:#fff}
+.ck .ic{width:42px;height:42px;border:2px solid #111;border-radius:4px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-weight:900;background-image:radial-gradient(#111 1px,transparent 1.3px);background-size:5px 5px}
+.ck b{font-size:16px;flex:1}
+.ck b small{display:block;font-size:12px;color:var(--mute);font-weight:500}
+.ck .box{width:24px;height:24px;border:2.5px solid #111;border-radius:3px;flex-shrink:0;position:relative}
+.ck.on{background:#111;color:#fff}
+.ck.on .ic{border-color:#fff;background:#fff;color:#111}
+.ck.on b small{color:#bdbdbd}
+.ck.on .box{border-color:#fff;background:#fff}
+.ck.on .box::after{content:"";position:absolute;left:6px;top:1px;width:6px;height:12px;border:solid #111;border-width:0 3px 3px 0;transform:rotate(45deg)}
+.big12{display:flex;align-items:baseline;justify-content:flex-end;gap:10px;padding:0 24px 18px;font-size:14px;font-weight:700}
+.big12 strong{font-size:54px;font-weight:900;line-height:1}
+
+/* numbers */
+.nums{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.num{padding:24px}
+.num strong{display:block;font-size:42px;font-weight:900;line-height:1.1}
+.num strong em{font-style:normal}
+.num span{color:var(--sub);font-size:14px;font-weight:700}
+
+.numlink{display:block;text-decoration:none;color:inherit;transition:transform .15s,box-shadow .15s}
+.numlink:hover{transform:translate(-2px,-2px);box-shadow:8px 8px 0 #111}
+.numlink .go{display:table;margin-top:10px;font-size:12.5px;font-weight:900;padding:4px 12px;border-radius:999px;background:linear-gradient(120deg,#fdfcff,#dfeaff 25%,#f7defa 45%,#dffbf1 65%,#fff3d6 85%);border:1.5px solid #111}
+.shelf{display:block;position:relative;max-width:860px;margin:22px auto 0;overflow:hidden;text-decoration:none;color:#111;background:#f4f4f4}
+.shelf video{display:block;width:100%;height:auto}
+.shelf-cap{position:absolute;left:18px;bottom:16px;display:flex;align-items:center;gap:10px;padding:8px 16px;border-radius:999px;background:#fff;border:2px solid #111;font-size:14px;font-weight:900;box-shadow:3px 3px 0 #111}
+.shelf-cap b{font-size:12.5px;padding:3px 10px;border-radius:999px;background:linear-gradient(120deg,#fdfcff,#dfeaff 25%,#f7defa 45%,#dffbf1 65%,#fff3d6 85%);border:1.5px solid #111}
+button.numlink{width:100%;text-align:left;font:inherit;cursor:pointer;border:3px solid #111;background:#fff}
+.sk{border:0;padding:0;background:transparent;max-width:min(1100px,94vw);width:100%}
+.sk::backdrop{background:rgba(0,0,0,.6)}
+.sk-in{background:#fff;border:3px solid #111;border-radius:8px;box-shadow:8px 8px 0 #111;padding:22px;max-height:88vh;overflow:auto}
+.sk-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;font-size:19px}
+.sk-x{width:44px;height:44px;border-radius:50%;border:2px solid #111;font-size:24px;font-weight:900;cursor:pointer;background:linear-gradient(120deg,#fdfcff,#dfeaff 25%,#f7defa 45%,#dffbf1 65%,#fff3d6 85%)}
+.sk-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;align-items:start}
+#sketchBox .sk-grid{display:block;columns:3;column-gap:14px}
+#sketchBox .sk-grid figure{break-inside:avoid;margin:0 0 14px}
+.sk-grid figure{margin:0}
+.sk-grid img{display:block;width:100%;height:auto;border-radius:4px;border:2px solid #111}
+.sk-grid figcaption{font-size:13px;font-weight:700;color:#444;margin-top:6px}
+.sk-note{margin:16px 0 0;color:#333;font-weight:500}
+.sk-4{grid-template-columns:repeat(5,1fr)}
+@media (max-width:900px){.poem-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:700px){.sk-grid,.sk-4{grid-template-columns:1fr 1fr}#sketchBox .sk-grid{columns:2}}
+/* about */
+.about .wrap{display:grid;grid-template-columns:.95fr 1.05fr;gap:64px;align-items:start}
+.quote{position:relative;margin-top:34px;padding:24px 28px;font-size:22px;font-weight:900;line-height:1.5;border-radius:28px}
+.quote::after{content:"";position:absolute;left:46px;bottom:-21px;width:26px;height:26px;background:#fff;border-right:3px solid #111;border-bottom:3px solid #111;transform:skewY(30deg) rotate(30deg)}
+.quote small{display:block;font-size:14px;font-weight:500;color:var(--sub);margin-top:8px}
+.story p{font-size:18px;color:#222;margin:0 0 20px}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:34px 0 0;padding:0;list-style:none}
+.flow li{padding:8px 16px;border:2px solid #111;border-radius:999px;font-size:14px;font-weight:900;background:#fff}
+.flow li.ar{border:0;padding:0 2px;background:none}
+.flow li.end{background:#111;color:#fff}
+
+/* 튀어나오는 그림 */
+.pop{position:relative;margin:40px 0 44px;aspect-ratio:1100/687}
+.pop img{position:absolute;inset:0;width:100%;height:100%;display:block}
+.pop-bg{clip-path:inset(30% 0 0 0 round 6px)}
+.pop-frame{position:absolute;left:0;right:0;bottom:0;top:30%;border:4px solid #111;border-radius:6px;box-shadow:8px 8px 0 #111;pointer-events:none}
+.pop-fg{z-index:2;clip-path:inset(0 0 3% 0);animation:popUp .9s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes popUp{0%{transform:translateY(14%) scale(.96);opacity:0}100%{transform:none;opacity:1}}
+.pop-boy{position:absolute;z-index:1;left:-3%;bottom:2%;height:92%;width:auto!important;inset:auto auto 2% -3%;animation:popUp .9s .15s cubic-bezier(.2,1.4,.4,1) both}
+@media (min-width:901px){.about .pop{margin-top:-100px}}
+@media (max-width:900px){.about .pop{border-top:3px solid #111;margin-top:24px}}
+/* why */
+.why .blur{position:relative;height:270px;border:3px solid #111;border-radius:6px;margin-top:40px;box-shadow:6px 6px 0 #111;background:#fff}
+.g-face,.shard{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background-color:#fff;background-image:radial-gradient(#111 1.6px,transparent 2px);background-size:8px 8px;border-radius:3px}
+.shard{will-change:transform,opacity}
+.shard .glint{position:absolute;inset:0;opacity:0;background:linear-gradient(135deg,rgba(255,255,255,.95) 0%,rgba(200,210,225,.85) 30%,rgba(255,255,255,.2) 50%,rgba(170,180,200,.9) 70%,rgba(255,255,255,.95) 100%);mix-blend-mode:screen}
+.glass-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5;overflow:visible}
+.glass-svg line{stroke:#fff;stroke-width:2;filter:drop-shadow(0 0 2px #111)}
+.flash{position:absolute;z-index:6;width:160px;height:160px;margin:-80px 0 0 -80px;border-radius:50%;pointer-events:none;opacity:0;background:radial-gradient(circle,#fff 0 8%,rgba(255,255,255,.85) 14%,rgba(255,255,255,0) 60%)}
+.flash::before,.flash::after{content:"";position:absolute;left:50%;top:50%;width:220px;height:3px;margin:-1.5px 0 0 -110px;background:linear-gradient(90deg,transparent,#fff,transparent)}
+.flash::after{transform:rotate(90deg)}
+.why .blur b{display:flex;align-items:center;justify-content:center;min-width:46%;min-height:70%;padding:10px 40px;border-radius:10px;font-size:clamp(48px,8vw,96px);font-weight:900;letter-spacing:.06em;color:#111;background:linear-gradient(120deg,#fdfcff 0%,#dfeaff 16%,#f7defa 32%,#dffbf1 48%,#fff3d6 64%,#e6e4ff 80%,#fdfcff 100%);background-size:220% 100%;animation:nacreShift 7s ease-in-out infinite;box-shadow:inset 0 3px 2px rgba(255,255,255,.95),inset 0 -8px 18px rgba(120,110,190,.28),0 14px 30px -12px rgba(140,120,200,.6)}
+.why .cols{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:22px}
+.why .cols div{padding:24px;font-size:16.5px}
+.why .ans{position:relative;margin-top:22px;padding:30px;font-size:24px;font-weight:900;line-height:1.5;background:#111;color:#fff;border-radius:6px;box-shadow:6px 6px 0 #888}
+.bubble{position:absolute;right:26px;top:-40px;width:110px;height:110px;border-radius:50%;background:#fff;color:#111;border:3px solid #111;font-size:14px;font-weight:900;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.35;transform:rotate(8deg)}
+
+/* beliefs */
+.bel{list-style:none;padding:0;margin:44px 0 0;display:grid;gap:14px}
+.bel li{display:grid;grid-template-columns:70px 1fr;gap:18px;align-items:center;padding:20px 24px}
+.bel li b{font-size:28px;font-weight:900;width:52px;height:52px;border-radius:50%;background:#111;color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px}
+.bel li p{margin:0;font-size:18.5px;font-weight:700}
+
+/* process (만화 칸) */
+.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:44px}
+.step{padding:22px 18px;display:flex;flex-direction:column;gap:10px}
+.step i{font-style:normal;font-size:13px;font-weight:900;letter-spacing:.08em}
+.step h3{margin:0;font-size:18px}
+.step p{margin:0;font-size:14.5px;color:#333;line-height:1.7}
+.step.flower{background:#111;color:#fff}
+.step.flower p{color:#ddd}
+.step.flower .tag{align-self:flex-start;font-size:12px;font-weight:900;background:#fff;color:#111;padding:4px 11px;border-radius:999px}
+.dash{margin-top:20px;padding:28px;border:3px dashed #111;border-radius:6px;background:#fff;display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap}
+.dash b{font-size:20px}
+.dash span{display:block;font-size:14px;color:var(--sub);font-weight:500}
+
+/* activities */
+.acts{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:44px}
+.act{padding:28px 26px}
+.act small{font-weight:900;font-size:12.5px;letter-spacing:.1em;background:#111;color:#fff;padding:2px 8px}
+.act h3{font-size:21px;margin:12px 0 10px}
+.act p{margin:0;color:#333;font-size:15.5px}
+.acts2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+
+/* books */
+.books .wrap{display:grid;grid-template-columns:.75fr 1.25fr;gap:64px;align-items:center}
+.cover{aspect-ratio:3/4;max-width:320px;border:4px solid #111;border-radius:4px;box-shadow:10px 10px 0 #111;padding:28px 26px;display:flex;flex-direction:column;justify-content:space-between;transform:rotate(-3deg);background-color:#fff;background-image:radial-gradient(#111 1.3px,transparent 1.6px);background-size:8px 8px}
+.cover small,.cover span{align-self:flex-start;background:#fff;border:2px solid #111;padding:2px 10px;font-size:12px;font-weight:900}
+.cover b{align-self:flex-start;background:#111;color:#fff;font-size:44px;font-weight:900;line-height:1.15;padding:8px 14px}
+.books p{font-size:18px;color:#222;margin:0 0 14px}
+.tags{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px;padding:0;list-style:none}
+.tags li{padding:8px 16px;border:2px solid #111;border-radius:999px;font-size:14px;font-weight:900;background:#fff}
+
+.cover-img{display:block;width:100%;max-width:330px;height:auto;padding:9px;border:0;border-radius:8px;transform:rotate(-3deg);background:linear-gradient(120deg,#fdfcff 0%,#dfeaff 16%,#f7defa 32%,#dffbf1 48%,#fff3d6 64%,#e6e4ff 80%,#fdfcff 100%);background-size:220% 100%;animation:nacreShift 7s ease-in-out infinite;box-shadow:inset 0 2px 1px rgba(255,255,255,.95),inset 0 -4px 10px rgba(120,110,190,.25),0 22px 40px -14px rgba(140,120,200,.55),0 6px 14px -6px rgba(255,170,200,.5)}
+.poem-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:22px;margin-top:40px}
+.poem-grid figure{margin:0}
+.poem-grid img{display:block;width:100%;height:auto;border-radius:3px 8px 8px 3px;box-shadow:inset 8px 0 0 rgba(0,0,0,.15),5px 5px 0 #111;border:2px solid #111;transition:transform .2s}
+.poem-grid figure:hover img{transform:translateY(-6px) rotate(-1.5deg)}
+.poem-grid figcaption{margin-top:10px;font-size:14px;font-weight:700;line-height:1.4}
+.poem-grid figure:first-child figcaption::before{content:"NEW";display:inline-block;margin-right:6px;padding:1px 8px;border-radius:999px;font-size:11px;font-weight:900;border:1.5px solid #111;background:linear-gradient(120deg,#fdfcff,#dfeaff 25%,#f7defa 45%,#dffbf1 65%,#fff3d6 85%)}
+/* questions */
+.qs{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:40px}
+.q{position:relative;padding:32px 30px;border-radius:30px}
+.q::after{content:"";position:absolute;left:50px;bottom:-22px;width:28px;height:28px;background:#fff;border-right:3px solid #111;border-bottom:3px solid #111;transform:skewY(30deg) rotate(30deg)}
+.q small{font-weight:900;letter-spacing:.12em;font-size:12px}
+.q p{font-size:23px;font-weight:900;line-height:1.5;margin:12px 0 0}
+.q em{display:block;font-style:normal;font-size:15px;font-weight:500;color:var(--sub);margin-top:8px}
+.note{margin-top:40px;color:#222;font-weight:500}
+
+/* program */
+.prog{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:40px}
+.pc{padding:32px 30px}
+.pc .badge{display:inline-block;font-size:12px;font-weight:900;padding:3px 12px;border:2px solid #111;border-radius:999px;margin-bottom:14px}
+.pc h3{font-size:24px;margin:0 0 10px}
+.pc p{margin:0;color:#333}
+.pc.soon{background:#111;color:#fff}
+.pc.soon p{color:#ddd}
+.pc.soon .badge{border-color:#fff}
+.faq{margin-top:18px;padding:4px 28px}
+.faq summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:20px;padding:20px 0;font-size:18px;font-weight:900}
+.faq summary::after{content:"+";font-size:24px;line-height:1}
+.faq details[open] summary::after{content:"−"}
+.faq p{margin:0 0 20px;color:#333}
+
+/* funding (집중선 + 검정) */
+.fund{text-align:center;padding:120px 0;background:#111!important;color:#fff;overflow:hidden}
+.fund::before{content:"";position:absolute;inset:-50%;background:repeating-conic-gradient(from 0deg at 50% 50%,rgba(255,255,255,.09) 0 1.2deg,transparent 1.2deg 6deg);pointer-events:none}
+.fund .wrap{position:relative}
+.fund .chip{background:#111;color:#fff;border-color:#fff}
+.fund .chip::before{background:#fff}
+.fund h2{font-size:clamp(38px,6vw,70px)}
+.fund .hl::after{background-image:radial-gradient(#fff 1.2px,transparent 1.5px)}
+.bar{max-width:460px;height:16px;border:2px solid #fff;border-radius:999px;margin:10px auto 12px;overflow:hidden}
+.bar i{display:block;width:60%;height:100%;background-image:repeating-linear-gradient(45deg,#fff 0 6px,#111 6px 10px)}
+.fund small{display:block;color:#ccc;margin-bottom:34px;font-weight:700}
+.fund p{font-size:19px;color:#eee;margin:0 auto 40px}
+.fund .nacre{box-shadow:inset 0 2px 1px rgba(255,255,255,.95),5px 5px 0 #777}
+
+/* 네온 · 레트로 그리드 */
+.neon{display:inline-block;color:#fff;animation:neonText 8s ease-in-out infinite}
+@keyframes neonText{
+  0%,8%,92%,100%{color:#fff;-webkit-text-stroke:0 transparent;text-shadow:none}
+  14%,86%{color:#ffe6fb;-webkit-text-stroke:2px #ff4fd8;text-shadow:0 0 6px #ff7be6,0 0 16px #ff3fd0,0 0 34px #c84bff,0 0 60px #8a3dff}
+  16%,20%{opacity:.75}18%,22%{opacity:1}}
+.neon-floor{position:absolute;left:-30%;right:-30%;bottom:0;height:62%;z-index:0;pointer-events:none;opacity:0;
+  background-image:linear-gradient(rgba(80,220,255,.9) 2px,transparent 2px),linear-gradient(90deg,rgba(80,220,255,.9) 2px,transparent 2px);
+  background-size:80px 60px;transform:perspective(520px) rotateX(55deg);transform-origin:50% 100%;
+  -webkit-mask-image:linear-gradient(to top,#000 45%,transparent 100%);mask-image:linear-gradient(to top,#000 45%,transparent 100%);
+  filter:drop-shadow(0 0 6px rgba(80,220,255,.9));animation:neonFloor 8s ease-in-out infinite,gridRun 1.6s linear infinite}
+.neon-sun{position:absolute;left:50%;bottom:26%;width:760px;height:260px;margin-left:-380px;z-index:0;pointer-events:none;opacity:0;border-radius:50%;
+  background:radial-gradient(ellipse at 50% 100%,rgba(255,79,216,.55),rgba(138,61,255,.35) 45%,transparent 70%);filter:blur(6px);animation:neonFloor 8s ease-in-out infinite}
+@keyframes neonFloor{0%,8%,92%,100%{opacity:0}16%,84%{opacity:1}}
+@keyframes gridRun{from{background-position:0 0,0 0}to{background-position:0 60px,0 0}}
+.fund .wrap{z-index:1}
+@media (prefers-reduced-motion:reduce){.neon,.neon-floor,.neon-sun{animation:none}}
+footer{padding:30px 0 40px;font-size:13.5px;color:#333}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px}
+footer .me{display:flex;align-items:center;gap:12px}
+footer .me i{width:46px;height:46px;border-radius:50%;border:3px solid #111;background-image:radial-gradient(#111 1.2px,transparent 1.5px);background-size:5px 5px}
+footer b{color:#111}
+
+@media (max-width:900px){
+  section{padding:76px 0}
+  .addr .nav-ic{display:none}
+  .hero .wrap,.about .wrap,.books .wrap{grid-template-columns:1fr;gap:40px}
+  .nums{grid-template-columns:repeat(2,1fr)}
+  .num strong{font-size:32px;white-space:nowrap}
+  .steps,.acts,.acts2,.qs,.prog,.why .cols{grid-template-columns:1fr}
+  .bel li{grid-template-columns:56px 1fr;padding:18px}
+  .bel li p{font-size:16.5px}
+  .bubble{width:90px;height:90px;font-size:12px;top:-34px}
+  .q{margin-bottom:14px}
+}
+@media (prefers-reduced-motion:reduce){.nacre,.nacre::after{animation:none}}
+</style>
+</head>
+<body>
+
+<!-- 크롬 브라우저 같은 맨 위 메뉴 -->
+<header class="chrome">
+  <nav class="tabbar" aria-label="메뉴">
+    <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+    <a class="tab on" href="#top"><span class="fav"></span>디지털 오르리<span class="x" aria-hidden="true">×</span></a>
+    <a class="tab" href="#about">오르리</a>
+    <a class="tab" href="#why">왜 멈출까</a>
+    <a class="tab" href="#process">만드는 과정</a>
+    <a class="tab" href="#activity">하는 일</a>
+    <a class="tab" href="#program">프로그램</a>
+    <a class="tab" href="#funding">펀딩</a>
+  </nav>
+  <div class="addr">
+    <span class="nav-ic" aria-hidden="true">← → ⟳</span>
+    <div class="omni">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+      <span><b>디지털 오르리</b> · AI 동화 코치 — 1장면, 또 1장면</span>
+    </div>
+    <a class="consult" href="https://www.instagram.com/duri_um/" target="_blank" rel="noopener"><span class="hole" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="lbl">상담하기</span></a>
+  </div>
+</header>
+
+<main>
+
+<section class="hero" id="top">
+  <canvas class="laser" id="laser" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <div>
+      <span class="chip">AI 동화 코치 · 오르리</span>
+      <h1><span style="white-space:nowrap">1장면, 또 1장면.</span><br>차곡차곡 쌓아<br><span class="hl">한 권의 동화책</span>으로.</h1>
+      <p><span class="strike">딸깍 AI 동화</span>가 아니라,<br>다음 1장면을 <span class="mark">스스로 해결</span>하며 POD 책 한 권을 완주합니다.</p>
+      <div class="btns">
+        <a class="nacre" href="#about">오르리 이야기</a>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="checks">
+        <div class="ck on"><span class="ic">01</span><b>스토리<small>로그라인 · 시놉시스</small></b><span class="box"></span></div>
+        <div class="ck on"><span class="ic">02</span><b>1막~4막 콘셉트<small>이 과정이 꽃이다</small></b><span class="box"></span></div>
+        <div class="ck on"><span class="ic">03</span><b>동일성 잡기<small>인물 · 배경</small></b><span class="box"></span></div>
+        <div class="ck"><span class="ic">04</span><b>캔바로 편집<small>동화다운 한 페이지 완성</small></b><span class="box"></span></div>
+        <div class="ck"><span class="ic">05</span><b>POD 완성<small>한 권의 동화책</small></b><span class="box"></span></div>
+      </div>
+      <div class="big12"><strong>1</strong>권 완성</div>
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="wrap nums">
+    <a class="num panel numlink" href="https://www.yes24.com/product/search?domain=BOOK&amp;query=%EC%98%A4%EB%A5%B4%EB%A6%AC&amp;page=1" target="_blank" rel="noopener"><strong><em>20</em>권+</strong><span>POD 출판</span><small class="go">예스24에서 보기 →</small></a>
+    <a class="num panel numlink" href="#poems"><strong><em>11</em>권</strong><span>시화집 POD</span><small class="go">표지 보기 →</small></a>
+    <button type="button" class="num panel numlink" id="aiBtn" aria-haspopup="dialog"><strong><em>2</em>년 반</strong><span>AI 공부</span><small class="go">공부 현장 보기 →</small></button>
+    <button type="button" class="num panel numlink" id="sketchBtn" aria-haspopup="dialog"><strong><em>3</em>년 차</strong><span>어반 스케치</span><small class="go">그림 보기 →</small></button>
+  </div>
+  <div class="wrap">
+    <a class="shelf panel" href="https://www.yes24.com/product/search?domain=BOOK&amp;query=%EC%98%A4%EB%A5%B4%EB%A6%AC&amp;page=1" target="_blank" rel="noopener" aria-label="오르리가 펴낸 책들, 예스24에서 보기">
+      <video src="books.mp4" autoplay muted loop playsinline preload="metadata"></video>
+      <span class="shelf-cap">오르리가 펴낸 POD 종이책들 <b>예스24에서 보기 →</b></span>
+    </a>
+  </div>
+</section>
+
+<section class="about" id="about">
+  <div class="wrap">
+    <div>
+      <div class="top"><span>디지털 오르리</span><span class="pg">01 / 06</span></div>
+      <h2>AI 동화를<br><span class="hl">연구하는 사람</span>.</h2>
+      <div class="quote panel">"나 이거 계속해야겠다."<small>첫 동화를 할 때 필 받았다.</small></div>
+    </div>
+    <div class="story">
+      <figure class="pop" aria-label="오르리가 미드저니로 만든 AI 만화 장면">
+        <img class="pop-bg" src="pop-bg.jpg" alt="" width="1100" height="687">
+        <span class="pop-frame" aria-hidden="true"></span>
+        <img class="pop-boy" src="pop-boy.png" alt="노란 호스를 들고 신나게 뛰어오르는 꼬마" width="402" height="662">
+        <img class="pop-fg" src="pop-fg.png" alt="기자들의 카메라 플래시 속에서 남자가 여자를 안아 든 AI 만화 장면" width="1100" height="687">
+      </figure>
+      <p>평범한, 딱 50세.</p>
+      <p>동화의 스토리, 이미지, 미드저니, 그리고 계속 변하는 AI를 동화로 만드는 데 연결해 주는 AI를 공부한다.</p>
+      <p>갈 길이 멀지만, 한 발, 하루, 한 달, 일 년을 꾸준히. 갈대처럼 흔들려도 그 자리에서 꿋꿋이 AI 동화를 공부하고 있다.</p>
+      <ul class="flow">
+        <li>AI 동화</li><li class="ar">→</li><li>AI 시화</li><li class="ar">→</li><li>AI 웹툰</li><li class="ar">→</li><li class="end">와디즈 펀딩</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="why" id="why">
+  <div class="wrap">
+    <div class="top"><span>디지털 오르리</span><span class="pg">02 / 06</span></div>
+    <h2>왜 많은 사람이<br><span class="hl">스토리에서 멈출까</span>.</h2>
+    <div class="blur" id="glass" aria-hidden="true"><div class="g-face"><b>막연…</b></div></div>
+    <div class="cols">
+      <div class="panel">스토리까지는 쉽게 오지만, 스토리를 이미지로 만들 때 어떻게 구상하는지 막힌다. 1막~4막을 하면서 조금만 어려워도 포기하게 된다.</div>
+      <div class="panel">AI 도구가 다 해 준다고 믿다 보니, 이미지를 구상하거나 스타일을 생각해 보는 횟수가 줄어든다.</div>
+    </div>
+    <div class="ans">그래서 AI 동화 만들기가 딱이다.<br>동화책 1권이라는 데드라인이 있으니, 정돈이 된다.<span class="bubble">시작할<br>용기가<br>생겨요</span></div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="top"><span>디지털 오르리</span><span class="pg">03 / 06</span></div>
+    <h2>오르리가 믿는<br><span class="hl">다섯 가지</span></h2>
+    <ol class="bel">
+      <li class="panel"><b>01</b><p>딸깍 AI 동화가 아니라, 다음 1장면을 스스로 해결할 수 있는 능력을 길러 주는 것이 중요하다.</p></li>
+      <li class="panel"><b>02</b><p>AI가 보기 좋게 다 해 줘도, 직접 바꿔 보고, 볶아 보고, 빼 봐야 창의력이 자란다.</p></li>
+      <li class="panel"><b>03</b><p>AI 이미지를 공부하기에는 AI 동화 만들기가 딱이다. 동화책 1권이라는 데드라인이 있어서 정돈이 된다.</p></li>
+      <li class="panel"><b>04</b><p>AI 동화가 생활화되면 이미지의 두려움이 없어지고, 자기표현이 가능해진다.</p></li>
+      <li class="panel"><b>05</b><p>한 발, 하루, 한 달, 일 년. 갈대처럼 흔들려도 꾸준히 하는 것이 결국 손에 남는다.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section id="process">
+  <div class="wrap">
+    <div class="top"><span>디지털 오르리</span><span class="pg">04 / 06</span></div>
+    <h2>한 권이 되기까지,<br><span class="hl">다섯 걸음</span></h2>
+    <p class="lead">조금 부족해도 괜찮아요. 진행한 만큼의 경험은 내 것이 됩니다.</p>
+    <div class="steps">
+      <div class="step panel"><i>STEP 01</i><h3>스토리 단계</h3><p>스토리 → 로그라인 → 시놉시스 → 대화체 30페이지 → 배경 + 감정 중심 대화체 30페이지 → 삽화 콘셉트 30장</p></div>
+      <div class="step panel flower"><i>STEP 02</i><span class="tag">이 과정이 꽃이다</span><h3>1막~4막 콘셉트</h3><p>이미지 구성, 편집 과정이 꽃이다. 화면이 생성(생산)되는 구간.</p></div>
+      <div class="step panel"><i>STEP 03</i><h3>동일성 잡기</h3><p>인물과 배경의 동일성을 꾸덕하게, 몰입력 있게 잡는다.</p></div>
+      <div class="step panel"><i>STEP 04</i><h3>캔바로 편집</h3><p>레이아웃은 후다닥, 분위기는 동화답게</p></div>
+      <div class="step panel"><i>STEP 05</i><h3>POD 완성</h3><p>반드시 POD로 완성한다. 그 감각, 그 경험을 쌓는다. 혹시 부족하더라도 진행한 만큼의 경험은 내 것이 된다.</p></div>
+    </div>
+    <div class="dash"><b>첫 번째 동화 → 다음 동화<span>POD 종이책 한 권을 끝내 본 경험이 다음 책으로 이어집니다</span></b><a class="nacre sm" href="#program">프로그램 보기 →</a></div>
+  </div>
+</section>
+
+<section id="activity">
+  <div class="wrap">
+    <div class="top"><span>디지털 오르리</span><span class="pg">05 / 06</span></div>
+    <h2>오르리가 <span class="hl">하는 일</span></h2>
+    <div class="acts">
+      <div class="act panel"><small>01</small><h3>AI 동화 코칭</h3><p>스토리만, 주인공만 잡고 멈춘 사람이 다음 1장면을 스스로 해결하도록 돕는다. 반드시 POD로 완성한다. 뻑적지근하거나 퀄리티 높은 그림이 기준이 아니다.</p></div>
+      <div class="act panel"><small>02</small><h3>AI 동화 만들기</h3><p>직접 연구한다. 1막~4막 콘셉트 단계, 이미지 구성, 편집 과정이 꽃이다. 모든 이미지의 씨앗은 미드저니에서 만든다.</p></div>
+      <div class="act panel"><small>03</small><h3>스타일과 자동화 연구</h3><p>동화 만드는 과정을 20%라도 자동화할 수 있게 하고 싶다. 고객에게 정말 도움이 되는 자동화 앱을 만드는 중이다.</p></div>
+    </div>
+    <div class="acts2">
+      <div class="act panel"><small>잔잔히</small><h3>시화 · AI 웹툰 · 출판</h3><p>몰입하는 것보다 잔잔히 한다. 하루에 조금씩, 계속 손 놓지 않는다. 이미지의 확장: 시화집 POD, 11권으로 확장.</p></div>
+      <div class="act panel"><small>매주 화요일</small><h3>어반 스케치</h3><p>일주일에 한 번. 3년 차. 공간, 자연, 빛, 이 세 가지는 확실히 몸에 익혔다. 동화를 하는 데도 생각보다 도움이 되었다.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="books">
+  <div class="wrap">
+    <img class="cover-img" src="cover-eojiganhamyeon2.jpg" alt="시화집 「어지간하면 2」 표지 — 견딜께… 여름아, 글 오르리, BOOKK" width="495" height="712">
+    <div>
+      <h2>직접 해 봤다.<br><span class="hl">이론이 아니라</span>.</h2>
+      <p>「어지간하면」 1, 2를 POD로 출판했다.</p>
+      <p>AI에 찌든 여름, 어느 날 세상이 파래 보였다. 파래? 여름의 바다와 블루 라인을 연결시켜서 이미지로 뽑고, 여름을 주제로 시와 그림을 준비했다.</p>
+      <ul class="tags"><li>POD 출판 20권 이상</li><li>시화집 POD 11권</li><li>와디즈 펀딩 「AI 동화 만들기」 2026년 1월</li></ul>
+    </div>
+  </div>
+</section>
+<section class="poems" id="poems">
+  <div class="wrap">
+    <h2>시화집 POD <span class="hl">11권</span></h2>
+    <p class="lead">모두 POD 종이책이에요. 최근에 낸 책부터 차례로 놓았어요.</p>
+    <div class="poem-grid">
+      <figure><img src="poem-01.jpg" alt="시화집 「어지간하면 2」 표지" loading="lazy"><figcaption>어지간하면 2</figcaption></figure>
+      <figure><img src="poem-02.jpg" alt="시화집 「어지간하면」 표지" loading="lazy"><figcaption>어지간하면</figcaption></figure>
+      <figure><img src="poem-03.jpg" alt="시화집 「두드리는 마음」 표지" loading="lazy"><figcaption>두드리는 마음</figcaption></figure>
+      <figure><img src="poem-04.jpg" alt="시화집 「벽을 넘는 빛을 찾아서」 표지" loading="lazy"><figcaption>벽을 넘는 빛을 찾아서</figcaption></figure>
+      <figure><img src="poem-05.jpg" alt="시화집 「안전지대」 표지" loading="lazy"><figcaption>안전지대</figcaption></figure>
+      <figure><img src="poem-06.jpg" alt="시화집 「느리게 쓰며, 천천히 자라는 글」 표지" loading="lazy"><figcaption>느리게 쓰며, 천천히 자라는 글</figcaption></figure>
+      <figure><img src="poem-07.jpg" alt="시화집 「방파제가 될 수 있을까」 표지" loading="lazy"><figcaption>방파제가 될 수 있을까</figcaption></figure>
+      <figure><img src="poem-08.jpg" alt="시화집 「간당간당한 하루의 리듬」 표지" loading="lazy"><figcaption>간당간당한 하루의 리듬</figcaption></figure>
+      <figure><img src="poem-09.jpg" alt="시화집 「정답이 없는 인생」 표지" loading="lazy"><figcaption>정답이 없는 인생</figcaption></figure>
+      <figure><img src="poem-10.jpg" alt="시화집 「가슴을 태그하다」 표지" loading="lazy"><figcaption>가슴을 태그하다</figcaption></figure>
+      <figure><img src="poem-11.jpg" alt="시화집 「마음을 태그하다」 표지" loading="lazy"><figcaption>마음을 태그하다</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+
+<section>
+  <div class="wrap">
+    <h2>AI 동화를 시작하기 전에,<br><span class="hl">두 가지만</span> 물어보세요.</h2>
+    <div class="qs">
+      <div class="q panel"><small>QUESTION 1</small><p>미드저니를 경험한 적이 있나요?</p></div>
+      <div class="q panel"><small>QUESTION 2</small><p>인생을 살면서 가족 빼고, 나를 위해 무엇을 했었나요?<em>예: 운동, 피부 관리 등</em></p></div>
+    </div>
+    <p class="note">남들이 하니까, AI가 유행이니까가 아니라, 자기 자신에게 AI 동화라는 에너지를 쓸 수 있는지 보는 질문이에요.</p>
+  </div>
+</section>
+
+<section id="program">
+  <div class="wrap">
+    <div class="top"><span>디지털 오르리</span><span class="pg">06 / 06</span></div>
+    <h2>함께하는 <span class="hl">프로그램</span></h2>
+    <div class="prog">
+      <div class="pc panel"><span class="badge">클래스</span><h3>AI 동화 만들기</h3><p>스토리만, 주인공만 잡고 멈춘 사람이 다음 1장면을 스스로 해결하며, 반드시 POD 책 한 권을 완주하도록 돕는다.</p></div>
+      <div class="pc panel soon"><span class="badge">2027년 1월 예정</span><h3>「AI 동화 만들기」 2탄</h3><p>지금 60% 마무리. 와디즈 펀딩으로 찾아갑니다.</p></div>
+    </div>
+    <div class="faq panel">
+      <details open>
+        <summary>미대를 나오지 않았는데 괜찮을까요?</summary>
+        <p>딸깍이 아니라, 원하는 스타일로 하면서. 굳이 미대를 나오지 않았더라도. 뻑적지근하거나 퀄리티 높은 그림이 완성의 기준이 아닙니다.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section class="fund" id="funding">
+  <div class="neon-floor" aria-hidden="true"></div><div class="neon-sun" aria-hidden="true"></div>
+  <div class="wrap">
+    <span class="chip">와디즈 펀딩</span>
+    <h2 style="margin-top:22px">「AI 동화 만들기」 <span class="neon">2탄</span></h2>
+    <div class="bar"><i></i></div>
+    <small>준비 60% · 2027년 1월 와디즈 펀딩 예정</small>
+    <p>1장면, 또 1장면. 이번에는 당신의 POD 종이책 한 권을 같이 쌓아 갑니다.</p>
+    <a class="nacre" href="https://www.instagram.com/duri_um/" target="_blank" rel="noopener">인스타그램에서 소식 받기 →</a>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <span class="me"><i aria-hidden="true"></i><span><b>@디지털 오르리</b><br>천천히, 하지만 확실하게</span></span>
+    <span><a href="https://www.instagram.com/duri_um/" target="_blank" rel="noopener">인스타그램</a> · <a href="https://blog.naver.com/songbi9916" target="_blank" rel="noopener">블로그</a> · <a href="mailto:is9916@naver.com">is9916@naver.com</a></span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var box=document.getElementById('glass'); if(!box) return;
+  if(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var face=box.querySelector('.g-face'), shards=[], svg, flash, running=false;
+  function rnd(a,b){return a+Math.random()*(b-a)}
+  function build(){
+    shards.forEach(function(s){s.el.remove()}); shards=[];
+    if(svg) svg.remove(); if(flash) flash.remove();
+    var W=box.clientWidth,H=box.clientHeight, cols=W<600?5:8, rows=3, pts=[];
+    var cx=W*0.5, cy=H*0.5;
+    for(var r=0;r<=rows;r++){pts[r]=[];for(var c=0;c<=cols;c++){
+      var x=c/cols*W, y=r/rows*H;
+      if(c>0&&c<cols) x+=rnd(-.32,.32)*W/cols; if(r>0&&r<rows) y+=rnd(-.3,.3)*H/rows;
+      pts[r][c]=[x,y];}}
+    svg=document.createElementNS('http://www.w3.org/2000/svg','svg'); svg.setAttribute('class','glass-svg');
+    svg.setAttribute('viewBox','0 0 '+W+' '+H);
+    var lines=[];
+    function tri(a,b,d){
+      var el=document.createElement('div'); el.className='shard'; el.innerHTML=face.innerHTML+'<i class="glint"></i>';
+      el.style.clipPath='polygon('+[a,b,d].map(function(p){return (p[0]/W*100)+'% '+(p[1]/H*100)+'%'}).join(',')+')';
+      var mx=(a[0]+b[0]+d[0])/3, my=(a[1]+b[1]+d[1])/3, dx=mx-cx, dy=my-cy, len=Math.hypot(dx,dy)||1;
+      box.appendChild(el);
+      shards.push({el:el,dx:dx/len,dy:dy/len,dist:len,glint:el.querySelector('.glint')});
+      [[a,b],[b,d],[d,a]].forEach(function(e){lines.push(e)});
+    }
+    for(var r=0;r<rows;r++)for(var c=0;c<cols;c++){
+      var p00=pts[r][c],p10=pts[r][c+1],p01=pts[r+1][c],p11=pts[r+1][c+1];
+      if((r+c)%2){tri(p00,p10,p11);tri(p00,p11,p01);}else{tri(p00,p10,p01);tri(p10,p11,p01);}
+    }
+    lines.forEach(function(e){
+      var l=document.createElementNS('http://www.w3.org/2000/svg','line');
+      l.setAttribute('x1',e[0][0]);l.setAttribute('y1',e[0][1]);l.setAttribute('x2',e[1][0]);l.setAttribute('y2',e[1][1]);
+      var L=Math.hypot(e[1][0]-e[0][0],e[1][1]-e[0][1]); l.style.strokeDasharray=L; l.style.strokeDashoffset=L; l.style.opacity=0;
+      var m=Math.hypot((e[0][0]+e[1][0])/2-cx,(e[0][1]+e[1][1])/2-cy); l._d=m; l._L=L; svg.appendChild(l);
+    });
+    box.appendChild(svg);
+    flash=document.createElement('div'); flash.className='flash'; flash.style.left=cx+'px'; flash.style.top=cy+'px'; box.appendChild(flash);
+    face.style.visibility='hidden';
+  }
+  function play(){
+    if(running) return; running=true;
+    var maxD=Math.hypot(box.clientWidth,box.clientHeight)/2;
+    flash.animate([{opacity:0,transform:'scale(.3)'},{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(1.4)'}],{duration:700,easing:'ease-out'});
+    Array.prototype.forEach.call(svg.children,function(l){
+      var delay=l._d/maxD*450;
+      l.animate([{strokeDashoffset:l._L,opacity:1},{strokeDashoffset:0,opacity:1,offset:.25},{strokeDashoffset:0,opacity:1,offset:.75},{strokeDashoffset:0,opacity:0}],{duration:3600,delay:150+delay,easing:'ease-out',fill:'both'});
+    });
+    shards.forEach(function(s){
+      var k=rnd(.18,.42)*(0.4+s.dist/maxD), tx=s.dx*k*90, ty=s.dy*k*60-rnd(0,8), rot=rnd(-14,14), sc=rnd(.96,1.06);
+      var out='translate('+tx+'px,'+ty+'px) rotate('+rot+'deg) scale('+sc+')';
+      s.el.animate([{transform:'none'},{transform:'none',offset:.22},{transform:out,offset:.42},{transform:out,offset:.72},{transform:'none'}],{duration:4200,delay:rnd(0,120),easing:'cubic-bezier(.2,.8,.2,1)',fill:'both'});
+      s.glint.animate([{opacity:0},{opacity:0,offset:.2},{opacity:.85,offset:.42},{opacity:.6,offset:.7},{opacity:0}],{duration:4200,fill:'both'});
+    });
+    setTimeout(function(){running=false},4600);
+  }
+  build();
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting) play();})},{threshold:.6});
+  io.observe(box);
+  setInterval(function(){var r=box.getBoundingClientRect(); if(r.top<innerHeight&&r.bottom>0) play();},6500);
+  var t; addEventListener('resize',function(){clearTimeout(t);t=setTimeout(build,250)});
+  box.addEventListener('mouseenter',play);
+})();
+</script>
+<script>
+(function(){
+  var cv=document.getElementById('laser'); if(!cv) return;
+  var hero=cv.parentNode, ctx=cv.getContext('2d'), dpr=Math.min(window.devicePixelRatio||1,2);
+  var W,H,ox,oy,rays=[],N=30,step=360/N,wedge=step*0.2;
+  var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var cur=0,prog=0,done=false,sparks=[],smoke=[],last=0;
+  function edgeDist(a){ // 화면 끝까지의 거리
+    var dx=Math.cos(a),dy=Math.sin(a),t=1e9;
+    if(dx>0)t=Math.min(t,(W-ox)/dx); if(dx<0)t=Math.min(t,-ox/dx);
+    if(dy>0)t=Math.min(t,(H-oy)/dy); if(dy<0)t=Math.min(t,-oy/dy);
+    return t;}
+  function size(){
+    W=hero.clientWidth;H=hero.clientHeight;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+    ox=W*0.70;oy=H*0.5;
+    rays.forEach(function(r){r.max=edgeDist((r.a+r.b)/2)*1.02+40; if(r.done) r.r=r.max;});
+  }
+  for(var i=0;i<N;i++){var a=(-150+i*step)*Math.PI/180;rays.push({a:a,b:a+wedge*Math.PI/180,r:0,heat:0,done:false});}
+  function wedgePath(rw,r){ctx.beginPath();ctx.moveTo(ox,oy);ctx.arc(ox,oy,r,rw.a,rw.b);ctx.closePath();}
+  function draw(t){
+    var dt=Math.min(40,t-(last||t));last=t;
+    ctx.clearRect(0,0,W,H);
+    for(var i=0;i<N;i++){var rw=rays[i]; if(rw.r<=0) continue;
+      wedgePath(rw,rw.r);ctx.fillStyle='rgba(60,40,20,.09)';ctx.fill();
+      // 새긴 자국 가장자리: 불씨처럼 달아오른 금빛 외곽
+      var h=rw.heat;
+      ctx.save();ctx.lineJoin='round';
+      if(h>0){ctx.shadowColor='rgba(255,150,40,'+(.9*h)+')';ctx.shadowBlur=30*h;}
+      ctx.strokeStyle='rgba(255,'+Math.round(150+70*h)+','+Math.round(60+60*h)+','+(.28+.62*h)+')';
+      ctx.lineWidth=1.2+3.5*h; wedgePath(rw,rw.r); ctx.stroke(); ctx.restore();
+      if(h>0){var g=ctx.createRadialGradient(ox,oy,Math.max(0,rw.r-220),ox,oy,rw.r);
+        g.addColorStop(0,'rgba(255,170,60,0)');g.addColorStop(1,'rgba(255,150,40,'+(.7*h)+')');
+        wedgePath(rw,rw.r);ctx.fillStyle=g;ctx.fill(); rw.heat=Math.max(0,h-dt/3600);}
+    }
+    if(!done){
+      var rw=rays[cur]; prog+=dt/330; rw.r=Math.min(rw.max,prog*rw.max); rw.heat=1;
+      var mid=(rw.a+rw.b)/2, hr=Math.min(rw.r,rw.max-40), hx=ox+Math.cos(mid)*hr, hy=oy+Math.sin(mid)*hr;
+      var sx=-30, sy=-30;
+      ctx.save();ctx.lineCap='round';
+      ctx.strokeStyle='rgba(120,190,255,.35)';ctx.lineWidth=28;ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(hx,hy);ctx.stroke();
+      ctx.strokeStyle='rgba(210,235,255,.9)';ctx.lineWidth=9;ctx.stroke();
+      ctx.strokeStyle='#fff';ctx.lineWidth=3.5;ctx.stroke();
+      // 닿은 자리 빛 번짐 + 십자 반짝
+      var gl=ctx.createRadialGradient(hx,hy,0,hx,hy,120);gl.addColorStop(0,'rgba(255,255,255,1)');gl.addColorStop(.18,'rgba(255,225,150,.95)');gl.addColorStop(.5,'rgba(255,150,40,.45)');gl.addColorStop(1,'rgba(255,120,20,0)');
+      ctx.fillStyle=gl;ctx.beginPath();ctx.arc(hx,hy,120,0,7);ctx.fill();
+      ctx.strokeStyle='rgba(255,240,210,.9)';ctx.lineWidth=1.5;
+      ctx.beginPath();ctx.moveTo(hx-110,hy);ctx.lineTo(hx+110,hy);ctx.moveTo(hx,hy-70);ctx.lineTo(hx,hy+70);ctx.stroke();
+      ctx.restore();
+      for(var k=0;k<14;k++){var ang=Math.random()*Math.PI*2,sp=3+Math.random()*9;
+        sparks.push({x:hx,y:hy,vx:Math.cos(ang)*sp,vy:Math.sin(ang)*sp-2,l:1,w:1.4+Math.random()*2.4});}
+      if(Math.random()<.8) smoke.push({x:hx+(Math.random()-.5)*14,y:hy,r:22+Math.random()*22,l:1,vx:.3+Math.random()*.5});
+      if(prog>=1){prog=0;rw.done=true;cur++; if(cur>=N) done=true;}
+    }
+    for(var j=smoke.length-1;j>=0;j--){var m=smoke[j];m.y-=.9;m.x+=m.vx;m.r+=.7;m.l-=dt/3400;
+      if(m.l<=0){smoke.splice(j,1);continue;}
+      var sg=ctx.createRadialGradient(m.x,m.y,0,m.x,m.y,m.r);sg.addColorStop(0,'rgba(45,45,45,'+(.45*m.l)+')');sg.addColorStop(1,'rgba(55,55,55,0)');
+      ctx.fillStyle=sg;ctx.beginPath();ctx.arc(m.x,m.y,m.r,0,7);ctx.fill();}
+    ctx.save();ctx.lineCap='round';
+    for(var j=sparks.length-1;j>=0;j--){var p=sparks[j];var px=p.x,py=p.y;p.x+=p.vx;p.y+=p.vy;p.vy+=.22;p.vx*=.98;p.l-=dt/1000;
+      if(p.l<=0){sparks.splice(j,1);continue;}
+      ctx.strokeStyle='rgba(255,'+(170+Math.round(80*p.l))+','+Math.round(80*p.l)+','+p.l+')';
+      ctx.shadowColor='rgba(255,160,40,.9)';ctx.shadowBlur=6;ctx.lineWidth=p.w;
+      ctx.beginPath();ctx.moveTo(px-p.vx*1.5,py-p.vy*1.5);ctx.lineTo(p.x,p.y);ctx.stroke();}
+    ctx.restore();
+  }
+  var running=false;
+  function start(){ // 처음부터 다시 새기기
+    if(reduce) return;
+    rays.forEach(function(r){r.r=0;r.heat=0;r.done=false});
+    cur=0;prog=0;done=false;sparks=[];smoke=[];last=0;
+    if(!running){running=true;requestAnimationFrame(loop);}
+  }
+  function loop(t){draw(t); if(!done||sparks.length||smoke.length||rays.some(function(r){return r.heat>0})) requestAnimationFrame(loop); else running=false;}
+  size();
+  if(reduce){rays.forEach(function(r){r.done=true;r.r=r.max});done=true;requestAnimationFrame(draw);}
+  addEventListener('resize',function(){size();if(done)requestAnimationFrame(draw);});
+  // 첫 화면이 다시 보일 때마다 새로 새김
+  var seen=false;
+  new IntersectionObserver(function(es){es.forEach(function(e){
+    if(e.isIntersecting&&e.intersectionRatio>.5){ if(!seen){seen=true;start();} }
+    else if(!e.isIntersecting||e.intersectionRatio<.2){ if(done) seen=false; }
+  })},{threshold:[0,.2,.5]}).observe(hero);
+  // 첫 화면을 보고 있는 동안에도 20초마다 다시 새김
+  setInterval(function(){var b=hero.getBoundingClientRect(); if(done&&b.top<innerHeight*.5&&b.bottom>innerHeight*.5) start();},20000);
+})();
+</script>
+
+<dialog class="sk" id="sketchBox" aria-label="오르리 어반 스케치">
+  <div class="sk-in">
+    <div class="sk-top"><b>오르리의 어반 스케치 · 3년 차</b><button type="button" class="sk-x" id="sketchClose" aria-label="닫기">×</button></div>
+    <div class="sk-grid">
+      <figure><img src="sketch-1.jpg" alt="종합안내소가 있는 골목, 펜과 수채 어반 스케치" loading="lazy"><figcaption>2026. 11월 · 동네 종합안내소</figcaption></figure>
+      <figure><img src="sketch-2.jpg" alt="꽃 화분이 놓인 붉은 벽돌 가게, 펜과 수채 어반 스케치" loading="lazy"><figcaption>2026. 11월 · 풍납동 거리에서</figcaption></figure>
+      <figure><img src="sketch-3.jpg" alt="밤의 브루클린 다리와 요트, 수채화" loading="lazy"><figcaption>밤의 다리와 요트</figcaption></figure>
+      <figure><img src="sketch-4.jpg" alt="수업에서 눈 덮인 집과 나무를 그리는 오르리의 손" loading="lazy"><figcaption>그리는 중 · 눈 덮인 집</figcaption></figure>
+      <figure><img src="sketch-5.jpg" alt="꽃나무 아래 노란 문이 있는 가게, 펜과 수채 어반 스케치" loading="lazy"><figcaption>꽃나무 아래 노란 문</figcaption></figure>
+      <figure><img src="sketch-6.jpg" alt="연보라 꽃나무가 늘어선 오솔길, 펜과 수채" loading="lazy"><figcaption>연보라 꽃길</figcaption></figure>
+      <figure><img src="sketch-7.jpg" alt="초록과 노랑으로 그린 나무 한 그루, 수채" loading="lazy"><figcaption>2026. 10. 13 · 나무 한 그루</figcaption></figure>
+      <figure><img src="sketch-8.jpg" alt="파란 하늘 아래 바다 위 바위 아치, 펜과 수채" loading="lazy"><figcaption>바다 위 바위 아치</figcaption></figure>
+      <figure><img src="sketch-9.jpg" alt="울타리 길에 기대선 파란 재킷의 남자와 멀리 보이는 교회, 펜과 수채" loading="lazy"><figcaption>울타리 길 위의 사람</figcaption></figure>
+      <figure><img src="sketch-10.jpg" alt="낡은 양철통에 꽂힌 은방울꽃, 펜과 수채" loading="lazy"><figcaption>양철통 속 은방울꽃</figcaption></figure>
+      <figure><img src="sketch-11.jpg" alt="위에서 내려다본 기와지붕 골목과 자동차, 갈색 펜 드로잉" loading="lazy"><figcaption>기와지붕 골목 · 펜 드로잉</figcaption></figure>
+      <figure><img src="sketch-12.jpg" alt="연필로 그린 SUV 자동차" loading="lazy"><figcaption>SUV 연필 드로잉</figcaption></figure>
+      <figure><img src="sketch-13.jpg" alt="갈색 펜으로 그린 세단 자동차" loading="lazy"><figcaption>자동차 · 펜 드로잉</figcaption></figure>
+      <figure><img src="sketch-14.jpg" alt="파라솔 푸드트럭과 노란 택시가 있는 비 오는 도시, 펜과 수채" loading="lazy"><figcaption>비 오는 도시의 푸드트럭</figcaption></figure>
+      <figure><img src="sketch-15.jpg" alt="단풍 속 팔각 정자, 펜과 수채" loading="lazy"><figcaption>가을 정자</figcaption></figure>
+      <figure><img src="sketch-16.jpg" alt="보랏빛 눈 덮인 산과 개울, 수채" loading="lazy"><figcaption>눈 덮인 산</figcaption></figure>
+      <figure><img src="sketch-17.jpg" alt="눈 내린 길가의 노란 집과 겨울나무, 수채" loading="lazy"><figcaption>눈 내린 마을의 노란 집</figcaption></figure>
+      <figure><img src="sketch-18.jpg" alt="노랗게 물든 나무 숲, 펜과 수채" loading="lazy"><figcaption>노란 단풍 나무</figcaption></figure>
+      <figure><img src="sketch-19.jpg" alt="꽃 덩굴이 늘어진 계단 집과 자전거, 펜과 수채" loading="lazy"><figcaption>꽃 덩굴 아래 자전거</figcaption></figure>
+    </div>
+    <p class="sk-note">매주 화요일, 일주일에 한 번. 공간, 자연, 빛을 손에 익혔어요.</p>
+  </div>
+</dialog>
+<script>
+(function(){var b=document.getElementById('sketchBtn'),d=document.getElementById('sketchBox'),x=document.getElementById('sketchClose');
+if(!b||!d)return;b.addEventListener('click',function(){d.showModal()});x.addEventListener('click',function(){d.close()});
+d.addEventListener('click',function(e){if(e.target===d)d.close()});})();
+</script>
+
+<dialog class="sk" id="aiBox" aria-label="오르리의 AI 공부 2년 반">
+  <div class="sk-in">
+    <div class="sk-top"><b>오르리의 AI 공부 · 2년 반</b><button type="button" class="sk-x" id="aiClose" aria-label="닫기">×</button></div>
+    <div class="sk-grid sk-4">
+      <figure><img src="ai-1.jpg" alt="AI 강의실에서 노트북으로 실습하는 모습" loading="lazy"></figure>
+      <figure><img src="ai-2.jpg" alt="은행나무 거리에서 함께 공부하는 사람들" loading="lazy"></figure>
+      <figure><img src="ai-3.jpg" alt="노트북 앞에 놓인 오이 간식" loading="lazy"></figure>
+      <figure><img src="ai-4.jpg" alt="수업에서 영상 편집을 배우는 모습" loading="lazy"></figure>
+      <figure><img src="ai-5.jpg" alt="집 책상에서 모니터를 보며 공부하는 오르리" loading="lazy"></figure>
+    </div>
+  </div>
+</dialog>
+<script>
+(function(){var b=document.getElementById('aiBtn'),d=document.getElementById('aiBox'),x=document.getElementById('aiClose');
+if(!b||!d)return;b.addEventListener('click',function(){d.showModal()});x.addEventListener('click',function(){d.close()});
+d.addEventListener('click',function(e){if(e.target===d)d.close()});})();
+</script>
+</body>
+</html>
